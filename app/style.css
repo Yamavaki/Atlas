@@ -1491,6 +1491,20 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
   .mapv2 .mlado .ogrid{flex-wrap:wrap;overflow:visible}
 }
 .fextra .fmais{color:var(--gold,#d8b45a);border-color:var(--line-2)}
-/* 1.62: ficha enxuta — sem imagem, o quadro da imagem fica pequeno */
-.ficha{grid-template-columns:auto minmax(0,1fr)!important}
-.pic:not(.has){width:56px!important;aspect-ratio:1;font-size:11px}
+/* 1.62.1: ficha no jeito do Obsidian — linhas "nome | valor", só o que tem valor, sem caixa */
+.ficha.obs{display:flex;gap:16px;align-items:flex-start;background:transparent;border:0;box-shadow:none;padding:4px 0 10px;border-bottom:1px solid var(--line);border-radius:0}
+.ficha.obs .pic{width:96px;flex:0 0 auto}
+.ficha.obs .fgrid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ficha.obs .fld{display:grid!important;grid-template-columns:minmax(110px,170px) minmax(0,1fr);align-items:center;gap:2px 10px;padding:2px 4px;border-radius:6px;flex-direction:row}
+.ficha.obs .fld:hover,.ficha.obs .fld:focus-within{background:var(--panel-2,rgba(255,255,255,.03))}
+.ficha.obs .fld>span:first-child{font-size:13.5px!important;color:var(--muted-2)!important;text-transform:none!important;letter-spacing:0!important;display:flex;align-items:center;gap:4px}
+.ficha.obs .fld>.fchips{grid-column:2}
+.ficha.obs input,.ficha.obs select{background:transparent!important;border:1px solid transparent!important;min-height:32px!important;padding:4px 8px!important}
+.ficha.obs input:hover,.ficha.obs select:hover,.ficha.obs input:focus,.ficha.obs select:focus{border-color:var(--line)!important;background:var(--bg)!important}
+.ficha.obs .ftira{opacity:0}.ficha.obs .fld:hover .ftira,.ficha.obs .fld:focus-within .ftira{opacity:1}
+@media (hover:none){.ficha.obs .ftira{opacity:.6}}
+.ficha.obs .fextra{margin-top:4px}
+.ficha.obs .fextra .fmais{color:var(--muted-2);border:0;padding:4px 6px}
+.ficha.obs .fextra .fmais:hover{color:var(--gold,#d8b45a)}
+@media (max-width:600px){.ficha.obs .fld{grid-template-columns:96px minmax(0,1fr)}.ficha.obs .pic{width:64px}}
+#mpop{max-height:70vh;overflow:auto}
