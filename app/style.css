@@ -1490,3 +1490,7 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
   .mapv2 .mlado .obox{flex-basis:auto}
   .mapv2 .mlado .ogrid{flex-wrap:wrap;overflow:visible}
 }
+.fextra .fmais{color:var(--gold,#d8b45a);border-color:var(--line-2)}
+/* 1.62: ficha enxuta — sem imagem, o quadro da imagem fica pequeno */
+.ficha{grid-template-columns:auto minmax(0,1fr)!important}
+.pic:not(.has){width:56px!important;aspect-ratio:1;font-size:11px}
