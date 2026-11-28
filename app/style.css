@@ -1480,7 +1480,7 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
 .dp-grade{max-height:260px}
 .dp-chips{display:flex;flex-wrap:wrap;gap:4px}.dp-chips .sm{min-height:30px;padding:4px 10px}
 .stage.draw #mpins .pin{pointer-events:auto}
-.stage.tsel #mpins .hit:not(.pick){pointer-events:auto}
+/* 1.61.7: no Selecionar o círculo do povoado não tampa notas e objetos de dentro */
 /* 1.61.5: painel lateral não cresce para a esquerda (o .ctx em coluna com quebra media a linha pelo conteúdo mais largo) */
 @media (min-width:861px){
   .mapv2 .mlado{overflow-x:hidden}
