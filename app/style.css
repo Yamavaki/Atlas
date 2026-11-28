@@ -1480,3 +1480,4 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
 .dp-grade{max-height:260px}
 .dp-chips{display:flex;flex-wrap:wrap;gap:4px}.dp-chips .sm{min-height:30px;padding:4px 10px}
 .stage.draw #mpins .pin{pointer-events:auto}
+.stage.tsel #mpins .hit:not(.pick){pointer-events:auto}
