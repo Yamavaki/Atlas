@@ -1,6 +1,6 @@
 [package]
 name = "atlas"
-version = "1.61.5"
+version = "1.61.6"
 description = "Atlas: notas, mapas e campanhas para RPG"
 authors = ["Yamavaki"]
 license = "GPL-3.0"
