@@ -1492,12 +1492,12 @@ function anotMapa(cfg){const AN=window.AtlasAnot,o=cfg.o;if(!AN)return null;o.an
     const d=cfg.dims(),r=o.anotRef||d;if(r[0]!==d[0]||r[1]!==d[1]){const fx=d[0]/r[0],fy=d[1]/r[1];o.anot=o.anot.map(it=>Object.assign({},it,{pts:it.pts.map(q=>[Math.round(q[0]*fx),Math.round(q[1]*fy)])}));o.anotRef=d;Store.save("maps",o)}return true};
   // 1.59.9: a grade cobre o mapa todo (cfg.gdims) e é desenhada reta, sem seguir o relevo (cfg.plano)
   const grade=()=>{const d=cfg.gdims?cfg.gdims():cfg.dims();return {x0:0,y0:0,x1:d[0],y1:d[1],cols:o.anotCols||cfg.cols||16,T:cfg.plano?((x,y)=>cfg.plano(x,y)||T(x,y)):null,k:Math.max(1,esc()*1.15)}};
-  const kF0=Math.max(1,cfg.CW()/700),zkA=()=>{const m=/scale\(([\d.]+)\)/.exec(cfg.stage.style.transform||"");return m?+m[1]:1},kA=()=>esc()*Math.pow(Math.max(.2,zkA()),.15),C=AN.ferramenta({itens:()=>o.anot,muda:(L,nome,sem)=>{if(!sem)cfg.snap();o.anot=L;Store.save("maps",o)},aoEditar:it=>dialogoPonto(it,false),T,inv,k:()=>kA(),tol:()=>8*esc(),unidade:1,simplifica:1.5,grade,lugar:cfg.lugar,preferencias:S.anotPref,
+  const kF0=Math.max(1,cfg.CW()/700),zkA=()=>{const m=/scale\(([\d.]+)\)/.exec(cfg.stage.style.transform||"");return m?+m[1]:1},kA=()=>esc()*Math.pow(Math.max(.2,zkA()),.15),C=AN.ferramenta({itens:()=>o.anot,muda:(L,nome,sem)=>{if(!sem)cfg.snap();o.anot=L;Store.save("maps",o)},aoEditar:it=>{fechaBalao();dialogoPonto(it,false)},aoTocar:it=>mostraBalao(it,{clientX:ultToque[0],clientY:ultToque[1]}),T,inv,k:()=>kA(),tol:()=>8*esc(),unidade:1,simplifica:1.5,grade,lugar:cfg.lugar,preferencias:S.anotPref,
     desenha:()=>desenha(),painel:()=>{if(ativo&&host)painel(host)},abreNota:t=>abreNotaDe(t),aoCriar:it=>{if(it.tipo==="ponto")setTimeout(()=>dialogoPonto(it,true),30)}});
   document.addEventListener("atlas-fa",()=>{if(document.body.contains(cfg.mc))desenha()});
   // 1.61: uma janela só para criar ou editar um ponto: nome, resumo, ícone (Font Awesome), cor e nota (nenhuma, existente ou nova)
   const FA_RPG="location-dot flag skull skull-crossbones dragon dungeon chess-rook crown khanda shield-halved gem coins sack-dollar key door-open lock scroll book-open hat-wizard wand-magic-sparkles flask fire water mountain-sun tree tent house-chimney city church place-of-worship torii-gate anchor ship bridge horse paw spider ghost crow eye user-secret mask circle-question triangle-exclamation star moon sun bolt snowflake house-crack cross hourglass bell lightbulb tower-observation store beer-mug-empty utensils hammer wheat-awn road shoe-prints map compass bullseye burst bomb heart-pulse users person handshake scale-balanced gavel feather envelope ring masks-theater dice-d20".split(" ");
-  function dialogoPonto(it0,novo){const AT=window.AtlasAnot;C.st.sel=it0.id;const ed={titulo:it0.titulo||"",texto:it0.texto||"",icone:it0.icone||"fa:location-dot",cor:it0.cor||AT.CORES[0],notaModo:it0.nota?"existe":"nenhuma",nota:it0.nota?String(it0.nota).replace(/^\[\[|\]\]$/g,""):"",tipoNova:"local"};
+  function dialogoPonto(it0,novo){if(document.querySelector(".dlg-ponto"))return;const AT=window.AtlasAnot;C.st.sel=it0.id;const ed={titulo:it0.titulo||"",texto:it0.texto||"",icone:it0.icone||"fa:location-dot",cor:it0.cor||AT.CORES[0],notaModo:it0.nota?"existe":"nenhuma",nota:it0.nota?String(it0.nota).replace(/^\[\[|\]\]$/g,""):"",tipoNova:"local"};
     const fundo=h("div",{class:"dlg-fundo"}),d=h("div",{class:"dlg dlg-ponto",role:"dialog","aria-label":novo?"Novo ponto":"Editar ponto"});fundo.append(d);
     const fecha=()=>{fundo.remove();removeEventListener("keydown",esc)};const esc=e=>{if(e.key==="Escape"){e.stopPropagation();cancela()}};addEventListener("keydown",esc);
     const cancela=()=>{if(novo){C.st.sel=it0.id;C.apaga()}fecha()};
@@ -1530,10 +1530,10 @@ function anotMapa(cfg){const AN=window.AtlasAnot,o=cfg.o;if(!AN)return null;o.an
       h("div",{class:"dp-sec"},h("span",{class:"dp-k"},"Ícone"),busca,chips,grade,h("small",{class:"dp-cred"},"Ícones: Font Awesome Free (CC BY 4.0)")),
       h("div",{class:"dp-sec"},h("span",{class:"dp-k"},"Cor"),cores),
       h("div",{class:"dp-sec"},h("span",{class:"dp-k"},"Nota ligada"),segN,caixaNota),
-      h("div",{class:"dp-bts"},novo?"":h("button",{type:"button",class:"danger ghost",onclick:()=>{C.st.sel=it0.id;C.apaga();fecha()}},"Apagar ponto"),h("span",{style:"flex:1"}),h("button",{type:"button",class:"ghost",onclick:cancela},novo?"Cancelar":"Fechar"),h("button",{type:"button",class:"primary",onclick:pronto},novo?"Criar ponto":"Salvar")));
+      h("div",{class:"dp-bts"},(()=>{const n=it0.nota&&findNote(String(it0.nota).replace(/^\[\[|\]\]$/g,""));return n?h("button",{type:"button",class:"sm",onclick:()=>{fecha();openNote(n.id)}},"Abrir a nota"):""})(),novo?"":h("button",{type:"button",class:"danger ghost",onclick:()=>{C.st.sel=it0.id;C.apaga();fecha()}},"Apagar ponto"),h("span",{style:"flex:1"}),h("button",{type:"button",class:"ghost",onclick:cancela},novo?"Cancelar":"Fechar"),h("button",{type:"button",class:"primary",onclick:pronto},novo?"Criar ponto":"Salvar")));
     fundo.addEventListener("pointerdown",e=>{if(e.target===fundo)cancela()});document.body.append(fundo);pinta();setTimeout(()=>nome.focus(),30)}
   // 1.60: um toque num ponto (com a ferramenta Navegar) abre um balão com o resumo e o essencial da nota do lugar
-  let balao=null;const fechaBalao=()=>{if(balao){balao.remove();balao=null}};
+  let balao=null,ultToque=[innerWidth/2,innerHeight/2];const fechaBalao=()=>{if(balao){balao.remove();balao=null}};
   const secaoDe=(body,re)=>{const m=new RegExp("^##\\s*(?:"+re+")[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))","im").exec(body);return m?m[1].trim():""};
   function mostraBalao(it,ev){fechaBalao();const nm=it.nota?String(it.nota).replace(/^\[\[|\]\]$/g,""):"",n=nm?findNote(nm):null;
     const b=h("div",{class:"balao",role:"dialog","aria-label":it.titulo||"Ponto"});b.append(h("div",{class:"bl-t"},it.titulo||(n&&n.title)||"Ponto"));
@@ -1547,7 +1547,7 @@ function anotMapa(cfg){const AN=window.AtlasAnot,o=cfg.o;if(!AN)return null;o.an
     b.addEventListener("pointerdown",e=>e.stopPropagation());document.body.append(b);balao=b;
     const W=b.offsetWidth,H=b.offsetHeight;let x=ev.clientX+14,y=ev.clientY-20;if(x+W>innerWidth-8)x=ev.clientX-W-14;if(x<8)x=8;if(y+H>innerHeight-8)y=innerHeight-H-8;if(y<8)y=8;b.style.left=x+"px";b.style.top=y+"px"}
   {const vw=cfg.stage.parentNode;let dn=null;
-    if(vw){vw.addEventListener("pointerdown",e=>{dn=[e.clientX,e.clientY];if(balao&&!e.target.closest(".balao"))fechaBalao()},true);
+    if(vw){vw.addEventListener("pointerdown",e=>{dn=[e.clientX,e.clientY];ultToque=dn;if(balao&&!e.target.closest(".balao"))fechaBalao()},true);
       vw.addEventListener("click",e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;if(ativo||cv.hidden||e.target.closest("button"))return;if(cfg.ferramenta&&cfg.ferramenta()!=="move")return;if(!acerta())return;
         const q=pt(e),it=AN.acerta(o.anot,q[0],q[1],T,kA(),8*esc());if(it&&(it.tipo==="ponto"||it.titulo||it.nota))mostraBalao(it,e)})}
     addEventListener("keydown",e=>{if(e.key==="Escape")fechaBalao()});new MutationObserver(()=>{if(!document.body.contains(cfg.mc))fechaBalao()}).observe(document.body,{childList:true,subtree:false})}
@@ -1581,7 +1581,7 @@ function anotMapa(cfg){const AN=window.AtlasAnot,o=cfg.o;if(!AN)return null;o.an
     dbl(ev){const q=pt(ev);if(C.dbl(q[0],q[1]))return true;return false},
     // fora da ferramenta: duplo clique num ponto com nota abre a nota
     acertaEv(ev){if(cv.hidden||!acerta())return null;const q=pt(ev);return AN.acerta(o.anot,q[0],q[1],T,kA(),8*esc())},
-    dblFora(ev){if(cv.hidden)return false;const q=pt(ev),it=AN.acerta(o.anot,q[0],q[1],T,kA(),8*esc());if(it&&it.nota){abreNotaDe(it.nota);return true}return false},
+    dblFora(ev){if(cv.hidden)return false;const q=pt(ev),it=AN.acerta(o.anot,q[0],q[1],T,kA(),8*esc());if(it&&it.tipo==="ponto"){fechaBalao();dialogoPonto(it,false);return true}if(it&&it.nota){abreNotaDe(it.nota);return true}return false},
     tecla(e){return C.tecla(e)}}}
 function mkOverlay(o,W,H,place){const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("class","ovl");o.realms=o.realms||[];
   const st={k:1,on:false,sel:-1,draft:null,armed:false,flash:null,onChange:()=>{},onSnap:()=>{},xf:p=>p,inv:p=>p};
