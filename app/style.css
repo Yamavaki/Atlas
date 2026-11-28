@@ -1481,3 +1481,12 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
 .dp-chips{display:flex;flex-wrap:wrap;gap:4px}.dp-chips .sm{min-height:30px;padding:4px 10px}
 .stage.draw #mpins .pin{pointer-events:auto}
 .stage.tsel #mpins .hit:not(.pick){pointer-events:auto}
+/* 1.61.5: painel lateral não cresce para a esquerda (o .ctx em coluna com quebra media a linha pelo conteúdo mais largo) */
+@media (min-width:861px){
+  .mapv2 .mlado{overflow-x:hidden}
+  .mapv2 .mlado .ctx{flex-wrap:nowrap!important;min-width:0;max-width:100%}
+  .mapv2 .mlado .ctx>*{min-width:0;max-width:100%}
+  .mapv2 .mlado .ctx .cname,.mapv2 .mlado .ctx>.cf{overflow-wrap:anywhere}
+  .mapv2 .mlado .obox{flex-basis:auto}
+  .mapv2 .mlado .ogrid{flex-wrap:wrap;overflow:visible}
+}

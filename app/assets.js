@@ -24,7 +24,7 @@ const LIST=[
  ["Guerra e ruínas",[["crater","Cratera"],["battlefield","Campo de batalha"],["trench","Trincheira"],["siegecamp","Acampamento de cerco"],["trebuchet","Trabuco"],["catapult","Catapulta"],["siegetower","Torre de cerco"],["burnedhouse","Casa incendiada"],["ruinedtower","Torre em ruínas"],["brokenwall","Muralha rompida"],["barricade","Barricada"],["stakes","Estacas pontiagudas"],["watchfire","Fogueira de vigia"],["warmemorial","Memorial de guerra"],["wargraves","Cemitério de guerra"]]],
  ["Cidade do progresso",[["p_academy","Academia de inventores"],["p_gate","Portal de bronze"],["p_clocktower","Torre do relógio dourada"],["p_mansion","Palacete de mármore"],["p_lab","Laboratório de cristal"],["p_lift","Elevador entre níveis"],["p_statue","Estátua alada"],["p_balloon","Balão de observação"]]],
  ["Cidade de baixo",[["z_shanty","Barracos empilhados"],["z_bar","Bar de neon"],["z_vats","Tonéis químicos"],["z_vent","Respiradouro tóxico"],["z_pipes","Tubulação vazando"],["z_lamps","Varal de lanternas"],["z_market","Mercado da sarjeta"]]],
- ["Detalhes",[["bebedouro","Bebedouro de cavalos"],["statue","Estátua"],["fountain","Fonte"],["well","Poço"],["gallows","Forca"],["cart","Carroça"],["wagon","Carruagem"],["crates","Caixas e barris"],["haystack","Monte de feno"],["ruinhouse","Casa abandonada"],["scarecrow","Espantalho"],["stairs","Escadaria de pedra"],["lamp","Poste de luz"],["bench","Banco"]]]];
+ ["Detalhes",[["bebedouro","Bebedouro de cavalos"],["statue","Estátua"],["fountain","Fonte"],["well","Poço"],["gallows","Forca"],["cart","Carroça"],["wagon","Carroça coberta"],["coach","Carruagem"],["coachwreck","Carruagem quebrada"],["crates","Caixas e barris"],["haystack","Monte de feno"],["ruinhouse","Casa abandonada"],["scarecrow","Espantalho"],["stairs","Escadaria de pedra"],["lamp","Poste de luz"],["bench","Banco"]]]];
 const NAME={};for(const [,it] of LIST)for(const [k,n] of it)NAME[k]=n;
 // ---------- estilo por cultura ----------
 // kit do gerador com registro de contorno
@@ -47,7 +47,7 @@ function hall(c,x,y,L,D,H,s,o){o=o||{};if(REC){const an=(o.ang||0)+(o.exact?0:.3
 // angulo do asset que esta sendo desenhado (sem o giro fixo de .34): torres quadradas e pagodes giram junto
 let ANG_=0,ESP_=false;
 // assets cujo lado +u tem funcao (roda na agua, rampa do estaleiro): nunca espelhados
-const SEMESP=new Set(["watermill","shipwright","crane","stairs","gatehouse","ship","boat","cart","wagon","castle","cathedral"]);
+const SEMESP=new Set(["watermill","shipwright","crane","stairs","gatehouse","ship","boat","cart","wagon","coach","coachwreck","castle","cathedral"]);
 // torre quadrada girada: (x,y) e o canto da frente, como em K.drawTower; a .7854 fica de quina, igual ao desenho antigo
 function torreQ(c,x,y,w,h,rh,roof,wall,cren,ang){if(REC){regS("cx",x,y-.43*w,w,w,h+(rh||0)+(cren?1:0),ang);const R1=REC;REC=null;try{return torreQ(c,x,y,w,h,rh,roof,wall,cren,ang)}finally{REC=R1}}const cy=y-.43*w,ca=Math.cos(ang),sa=Math.sin(ang),P=(a,b,z)=>[x+ca*a-sa*b,cy+(sa*a+ca*b)*TILT-(z||0)],hl=w*.5,lt=(nx,ny)=>clamp(.5+.62*(-nx*.85+ny*.3),0,1);c.lineJoin="round";
   prism(c,x,cy,w,w,h,ang,[wall[0],wall[1]],cren?"#b8b19f":null);const C4=[[-hl,-hl],[hl,-hl],[hl,hl],[-hl,hl]],F=[];for(let k=0;k<4;k++){const p1=C4[k],p2=C4[(k+1)%4],mu=(p1[0]+p2[0])/2,mv=(p1[1]+p2[1])/2;F.push([P(mu,mv)[1],p1,p2,mu,mv])}F.sort((p,q)=>p[0]-q[0]);
@@ -72,6 +72,39 @@ const crate=(c,x,y,s,col)=>{if(REC)regS("cx",x,y-1.2*s,3.4*s,3.4*s,3*s,.7854,0);
 const barrel=(c,x,y,s)=>{if(REC)regS("rd",x,y,2.4*s,2.4*s,3*s);const r=1.7*s,h=3.6*s;c.fillStyle="#8a5e34";c.strokeStyle=INK;c.lineWidth=.6;c.beginPath();c.moveTo(x-r,y-h);c.lineTo(x-r,y);c.ellipse(x,y,r,r*.5,0,3.1416,0,true);c.lineTo(x+r,y-h);c.closePath();c.fill();c.stroke();c.fillStyle="#a8784a";c.beginPath();c.ellipse(x,y-h,r,r*.5,0,0,7);c.fill();c.stroke();c.strokeStyle="#3a2c1b";c.beginPath();c.moveTo(x-r,y-h*.3);c.lineTo(x+r,y-h*.3);c.moveTo(x-r,y-h*.75);c.lineTo(x+r,y-h*.75);c.stroke()};
 const fence=(c,pts)=>{c.strokeStyle="#5a4028";c.lineWidth=.8;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]-2.4):c.moveTo(p[0],p[1]-2.4));c.stroke();c.beginPath();for(const p of pts){c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]-3.2)}c.stroke()};
 const horse=(c,x,y,col,f)=>{if(REC)regS("rd",x,y,3.4,3.4,3.4);f=f||1;c.fillStyle=col||"#6a4a2c";c.strokeStyle=INK;c.lineWidth=.5;c.beginPath();c.ellipse(x,y-2.6,2.6,1.3,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x+2*f,y-3.2);c.lineTo(x+3.6*f,y-5.2);c.lineTo(x+4.4*f,y-4.4);c.lineTo(x+2.6*f,y-2.4);c.fill();c.stroke();c.strokeStyle=col||"#6a4a2c";c.lineWidth=.7;c.beginPath();for(const dx of[-1.8,-1,1,1.8]){c.moveTo(x+dx,y-1.8);c.lineTo(x+dx,y)}c.stroke()};
+// 1.61.5: carruagem fechada e carruagem quebrada (tombada). Caixa 3D genérica com giro no eixo do comprimento.
+const sombraCor=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>clamp(Math.round(k<1?v*k:v+(255-v)*(k-1)),0,255);return"rgb("+f(n>>16)+","+f((n>>8)&255)+","+f(n&255)+")"};
+function coach(c,x,y,ang,broken){
+  const a=ang,ca=Math.cos(a),sa=Math.sin(a),e=ESP_?-1:1,P=Pf(x,y,a);
+  const t=broken?1.42:0,ct=Math.cos(t),st=Math.sin(t),OB=broken?4.9:0,OH=broken?2.5:0;
+  const R=(u,b,h)=>[u,b*ct-h*st,b*st+h*ct],V=(u,b,h)=>{const q=R(u,b,h);return P(q[0],q[1]+OB,q[2]+OH)};
+  const vis=(nu,nb,nh)=>{const n=R(nu,nb,nh),Wy=sa*e*n[0]+ca*n[1];return Wy+TILT*n[2]>1e-4},luz=(nu,nb,nh)=>{const n=R(nu,nb,nh),Wx=ca*e*n[0]-sa*n[1],Wy=sa*e*n[0]+ca*n[1];return .78+.32*n[2]-.22*Wx+.08*Wy};
+  const box=(a0,a1,b0,b1,h0,h1,col,deco)=>{const F=[[[1,0,0],[[a1,b0,h0],[a1,b1,h0],[a1,b1,h1],[a1,b0,h1]]],[[-1,0,0],[[a0,b0,h0],[a0,b1,h0],[a0,b1,h1],[a0,b0,h1]]],[[0,1,0],[[a0,b1,h0],[a1,b1,h0],[a1,b1,h1],[a0,b1,h1]]],[[0,-1,0],[[a0,b0,h0],[a1,b0,h0],[a1,b0,h1],[a0,b0,h1]]],[[0,0,1],[[a0,b0,h1],[a1,b0,h1],[a1,b1,h1],[a0,b1,h1]]],[[0,0,-1],[[a0,b0,h0],[a1,b0,h0],[a1,b1,h0],[a0,b1,h0]]]];
+    c.lineWidth=.6;c.lineJoin="round";for(const [n,q] of F)if(vis(...n)){poly(c,q.map(p=>V(...p)),sombraCor(col,luz(...n)),INK);if(deco)deco(n)}};
+  const roda=(u,b,h,r)=>{const pts=[];for(let k=0;k<14;k++){const w=k/14*6.2832;pts.push(V(u+Math.cos(w)*r,b,h+Math.sin(w)*r))}const o=V(u,b,h);c.strokeStyle="#2a2016";c.lineWidth=.55;c.beginPath();for(let k=0;k<14;k+=2){c.moveTo(o[0],o[1]);c.lineTo(pts[k][0],pts[k][1])}c.stroke();c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();c.strokeStyle="#6e5030";c.lineWidth=.8;c.stroke();c.fillStyle="#2a2016";c.beginPath();c.arc(o[0],o[1],.55,0,7);c.fill()};
+  const RD=[[-2.6,2.3],[2.9,1.7]],lado=sd=>vis(0,sd,0);
+  const corpo=()=>{
+    box(-1.2,4.4,-1.1,1.1,1.6,2.2,"#5a4028");// chassi
+    box(-3.4,2.2,-2.1,2.1,2.4,7,"#7a2e26",n=>{if(n[1]&&!n[0]&&!n[2]){const sd=n[1];poly(c,[V(-1.9,sd*2.12,4.6),V(.4,sd*2.12,4.6),V(.4,sd*2.12,6.3),V(-1.9,sd*2.12,6.3)],"#2b2a33",INK);c.strokeStyle="#d9b25a";c.lineWidth=.5;const p=V(-3.4,sd*2.12,3),q=V(2.2,sd*2.12,3);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}});
+    box(-3.8,2.6,-2.4,2.4,7,7.6,"#2e2620");// teto
+    if(!broken){box(-2.6,.8,-1.4,1.4,7.6,9.2,"#8a6440");box(2.4,4,-1.6,1.6,4,4.8,"#4a3524");box(3.6,4.2,-1.6,1.6,4.8,6.6,"#4a3524")}// bagagem, banco do cocheiro
+    else{box(2.4,4,-1.6,1.6,4,4.8,"#4a3524")}};
+  if(REC){if(broken)dc(P,"cx",0,OB-2.4,12,8,0,6);else dc(P,"cx",2,0,18,6,0,10);return}
+  if(!broken){
+    shadow(c,x+1,y,9,3.4);
+    const hb=sa*e<0,cav=()=>{const f=ca*e>=0?1:-1;for(const sd of(lado(1)?[-1,1]:[1,-1])){const hp=P(9.2,sd*1.4,0);horse(c,hp[0],hp[1],sd>0?"#6a4a2c":"#3f2c1c",f)}c.strokeStyle="#3a2c1b";c.lineWidth=.6;const p=V(4.2,0,2),q=P(8.4,0,2.6);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()};
+    if(hb)cav();for(const sd of[-1,1])if(!lado(sd))for(const [u,r] of RD)roda(u,sd*2.5,r,r);
+    corpo();for(const sd of[-1,1])if(lado(sd))for(const [u,r] of RD)roda(u,sd*2.5,r,r);
+    const l=V(2.6,lado(1)?2.3:-2.3,6.4);glow(c,l[0],l[1],3,"rgba(255,210,120,.5)");c.fillStyle="#f6d06a";c.fillRect(l[0]-.5,l[1]-.8,1,1.4);
+    if(!hb)cav();return}
+  // quebrada: tombada de lado, uma roda solta no chão, tábuas e um baú espalhados
+  shadow(c,x+1,y+1,9,4);
+  const rs=P(-6.4,3.8,0);c.save();c.translate(rs[0],rs[1]);c.scale(1,TILT);c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.arc(0,0,2.3,0,7);c.stroke();c.strokeStyle="#6e5030";c.lineWidth=.8;c.stroke();c.strokeStyle="#2a2016";c.lineWidth=.55;c.beginPath();for(let k=0;k<7;k++){const w=k*.9+.4;c.moveTo(0,0);c.lineTo(Math.cos(w)*2.3,Math.sin(w)*2.3)}c.stroke();c.restore();
+  for(const [u0,b0,u1,b1] of[[5,-1,8.6,.6],[6,2.2,8,4.6],[-5.6,-.8,-3.8,-2.6]]){const p=P(u0,b0,.2),q=P(u1,b1,.2);line(c,p,q,1.3,INK);line(c,p,q,.8,"#8a6440")}
+  corpo();
+  roda(-2.6,2.5,2.3,2.3);// a de cima que ficou, a outra soltou
+  const eixo=V(2.9,2.5,1.7),pe=V(2.9,3.6,1.7);line(c,eixo,pe,.9,"#4a3524");
+  const ch=P(5.4,4.2,0);crate(c,ch[0],ch[1],.75,"#8a6440");const br=P(-1,-5.6,0);barrel(c,br[0],br[1],.65)}
 // carroca em qualquer angulo
 function cart(c,x,y,ang,load,covered,s){s=s||1;if(REC)regS("cx",x,y,7*s,4.8*s,(covered?8:5)*s,ang);const ca=Math.cos(ang),sa=Math.sin(ang),P=(a,b,h)=>[x+(ca*a-sa*b)*s,y+(sa*a+ca*b)*TILT*s-(h||0)*s];shadow(c,x,y,5*s,2.2*s);
   const hb=sa<0,Hs=()=>{if(covered||load==="horse"){const hp=P(7,0,0);horse(c,hp[0],hp[1],"#6a4a2c",ca>=0?1:-1);c.strokeStyle="#3a2c1b";c.lineWidth=.5;const a=P(3.5,0,1.8);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(hp[0],hp[1]-2.4);c.stroke()}};if(hb)Hs();
@@ -902,6 +935,8 @@ function draw0(c,x,y,id,race,v,ang,ov){const FV=ov&&ov.forma||0;let s=ST(race||"
   case "gallows":{if(REC){const P_=Pf(x,y,ang+0.5);dc(P_,"cx",0,0,10.4,.9,16,18);}const a=ang+.5,P=Pf(x,y,a);prism(c,x,y,12,8,3,a,["#9a7446","#6e5030"]);post(c,P,-4,0,3,17,1.3,"#4a3524");post(c,P,4,0,3,17,1.3,"#4a3524");line(c,P(-5,0,17),P(5,0,17),1.4,"#4a3524");line(c,P(1,0,17),P(1,0,12),.5,"#3a2c1b");const r=P(1,0,11.2);c.strokeStyle="#3a2c1b";c.lineWidth=.5;c.beginPath();c.arc(r[0],r[1],.9,0,7);c.stroke();break}
   case "cart":cart(c,x,y,ang||.3,v<.5?"hay":"crates",false);break;
   case "wagon":cart(c,x,y,ang||.3,"horse",true);break;
+  case "coach":coach(c,x,y,ang||.3,false);break;
+  case "coachwreck":coach(c,x,y,ang||.3,true);break;
   case "crates":{const P=Pf(x,y,ang);for(const [u,w,k] of porFundo(P,[[-2,-3.7,0],[-4,0,0],[2,0,1],[-1,2.8,0],[5,2.8,1]]))k?barrel(c,...P(u,w),.9):crate(c,...P(u,w),.9);break}
   case "haystack":{if(REC){const P_=Pf(x,y,ang+0);dc(P_,"rd",0,0,6,0,10);}shadow(c,x,y,6,2.4);c.fillStyle="#d8bf6a";c.strokeStyle=INK;c.lineWidth=.7;c.beginPath();c.moveTo(x-6,y);c.quadraticCurveTo(x-6,y-9,x,y-10);c.quadraticCurveTo(x+6,y-9,x+6,y);c.ellipse(x,y,6,2.4,0,0,3.1416);c.closePath();c.fill();c.stroke();c.strokeStyle="rgba(120,90,30,.6)";c.lineWidth=.5;c.beginPath();for(let k=1;k<4;k++){c.moveTo(x-6+k*.6,y-k*2.2);c.quadraticCurveTo(x,y-k*2.2-1,x+6-k*.6,y-k*2.2)}c.stroke();break}
   case "lamp":{if(REC){const P_=Pf(x,y,ang+0);dc(P_,"cx",1.1,0,3.4,1.6,8,11.4);}const P=Pf(x,y,ang),t=P(2.2,0,11),l=P(2.2,0,8.4),bk=t[1]<y-11;const lant=()=>{glow(c,l[0],l[1]-1.2,5,"rgba(255,210,120,.6)");prism(c,l[0],l[1],1.6,1.6,2.2,ang+.6,["#f6d06a","#c99a3a"])};if(bk){line(c,[x,y-11],t,.9,"#2a2420");lant()}post(c,P,0,0,0,11,.9,"#2a2420");if(!bk){line(c,[x,y-11],t,.9,"#2a2420");lant()}break}
@@ -1250,7 +1285,7 @@ function draw0(c,x,y,id,race,v,ang,ov){const FV=ov&&ov.forma||0;let s=ST(race||"
 const SIZE={caravancara:[30,30],pelourinho:[8,8],arcotriunfo:[18,8],cordoaria:[46,8],cripta:[22,16],rinha:[18,12],vidente:[12,10],campanario:[8,8],balanca:[16,8],bebedouro:[10,4],m_obra:[32,24],m_banca:[6,5],m_restaurante:[16,14],m_feira:[30,12],m_skate:[26,16],m_tenis:[24,13],m_cemiterio:[40,28],m_biblioteca:[22,22],m_ginasio:[28,22],m_mercado:[32,16],m_igreja:[34,34],m_veic:[6,4],m_trem:[42,6],m_heli:[14,20],m_aviao:[20,26],m_aeroporto:[126,60],m_conteiner:[20,10],m_portico:[10,34],m_metro:[8,10],m_ponto:[10,8],m_eolica:[30,50],m_solar:[36,22],m_usina:[46,36],m_silo:[24,18],m_parquinho:[18,12],m_prefeitura:[26,22],m_super:[28,22],m_cinema:[20,20],m_museu:[28,20],m_hotel:[16,36],m_garagem:[24,22],m_hospital:[30,24],m_escola:[32,30],m_shopping:[40,28],m_bombeiros:[30,18],m_estacao:[46,26],m_delegacia:[20,18],c_arcologia:[38,60],m_carros:[14,5],m_estac:[28,18],m_posto:[26,20],m_estadio:[56,30],m_tv:[10,54],m_caixa:[10,18],m_quadra:[28,18],m_piscina:[24,16],m_outdoor:[13,13],c_holo:[12,19],c_reator:[34,18],c_feira:[24,12],c_antenas:[18,12],graves:[22,10],shack:[11,8],factory:[30,30],smokestack:[5,34],gasometer:[14,16],boiler:[10,12],pipes:[16,8],scrap:[10,6],gearwork:[12,20],airship:[22,30],hullhouse:[14,10],wreck:[22,14],cannon:[5,4],jollyroger:[3,16],crowsnest:[6,24],treasure:[3,3],stairs:[4,8],pottery:[14,12],dyeworks:[18,12],winery:[26,14],postmill:[9,26],quarry:[26,14],mine:[22,14],griffin:[18,34],mausoleum:[10,18],trainingyard:[24,10],castle:[60,50],ruinhouse:[12,8],mansion:[44,30],maypole:[8,30],flowerbed:[12,4],markettent:[10,12],goods:[8,5],clocktower:[9,40],guardpost:[7,14],aqueduct:[34,22],obelisk:[5,22],wayshrine:[5,10],dovecote:[7,18],beehives:[9,6],woodpile:[9,6],gazebo:[11,14],marketcross:[5,14],townhall:[16,32],guild:[15,26],bank:[13,14],court:[14,24],prison:[13,22],hospital:[17,18],barracks:[18,22],gatehouse:[10,22],cathedral:[30,60],chapel:[9,20],monastery:[18,30],library:[16,24],university:[20,40],observatory:[10,26],school:[11,16],
   markethall:[17,16],inn:[18,22],shop:[8,14],bakery:[10,14],alchemist:[8,18],warehouse:[19,16],stall:[6,8],smithy:[12,16],stable:[15,14],watermill:[11,14],tannery:[12,10],brewery:[14,16],sawmill:[12,12],granary:[14,16],
   lighthouse:[7,44],shipwright:[20,18],fishery:[13,10],crane:[8,24],ship:[18,32],boat:[6,4],cargo:[10,6],arena:[23,14],theater:[17,12],baths:[16,16],garden:[18,10],wizard:[10,50],arcane:[15,16],portal:[10,28],eldertree:[14,48],dragonstatue:[9,24],crystal:[8,30],golem:[8,20],
-  statue:[4,16],fountain:[9,12],well:[4,12],gallows:[6,16],cart:[6,8],wagon:[10,12],crates:[7,6],haystack:[6,10],scarecrow:[4,12],lamp:[4,12],bench:[4,3]};
+  statue:[4,16],fountain:[9,12],well:[4,12],gallows:[6,16],cart:[6,8],wagon:[10,12],coach:[18,12],coachwreck:[16,10],crates:[7,6],haystack:[6,10],scarecrow:[4,12],lamp:[4,12],bench:[4,3]};
 Object.assign(SIZE,{crater:[28,10],battlefield:[26,14],trench:[28,10],siegecamp:[32,26],trebuchet:[18,26],catapult:[11,12],siegetower:[10,30],burnedhouse:[13,12],ruinedtower:[11,20],brokenwall:[28,14],barricade:[18,9],stakes:[18,6],watchfire:[7,8],warmemorial:[12,20],wargraves:[24,10],p_academy:[38,32],p_gate:[28,24],p_clocktower:[9,40],p_mansion:[32,22],p_lab:[22,16],p_lift:[9,42],p_statue:[12,18],p_balloon:[14,38],z_shanty:[16,28],z_bar:[18,12],z_vats:[16,12],z_vent:[8,18],z_pipes:[22,10],z_lamps:[18,12],z_market:[22,12]});
 window.AtlasAssets={LIST,NAME,SIZE,draw,ficha,fichaDe,fechoConvexo,semFx:v=>{SEMFX=!!v},templo,torreQ,pagode,cena,ordemPecas,naFrente,frenteRet,cart,shipIso,boat,shipV,boatV,SHIPT,crate,barrel,horse,prism,cyl,cone,church,mosque,hipRoof,fortress};
 })();
