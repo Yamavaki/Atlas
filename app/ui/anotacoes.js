@@ -56,14 +56,14 @@ function rgba(hex,a){const h=String(hex||"#e0776b").replace("#","");const n=pars
 function rotulo(g,txt,x,y,k,cor){if(!txt)return;const fs=Math.max(10,12*k);g.font="600 "+fs+"px 'Alegreya Sans',system-ui,sans-serif";g.textAlign="center";g.textBaseline="top";g.lineWidth=Math.max(2.5,fs*.28);g.strokeStyle="rgba(20,16,12,.85)";g.setLineDash([]);g.strokeText(txt,x,y);g.fillStyle=cor||"#fff7e6";g.fillText(txt,x,y)}
 
 // desenha todos os itens; opt: {k, sel, hov, grade, rascunho}
-function desenha(g,itens,T,opt){opt=opt||{};const k=opt.k||1;g.save();
+function desenha(g,itens,T,opt){opt=opt||{};const k=opt.k||1,kl=opt.kl||k;g.save();
   if(opt.grade){const G=opt.grade;desenhaGrade(g,G,T,k)}
   const L=(itens||[]).filter(it=>!it.oculto).concat(opt.rascunho?[opt.rascunho]:[]);
   for(const it of L){if(it.tipo==="ponto"||it.tipo==="texto")continue;const sel=opt.sel===it.id,cor=it.cor||"#e0776b",P=it.pts||[];if(P.length<2)continue;
     if(it.tipo==="area"){caminho(g,P,T,true,it.suave);g.fillStyle=rgba(cor,it.preench==null?.18:it.preench);g.fill()}
-    if(sel){caminho(g,P,T,it.tipo==="area",it.suave);estiloLinha(g,it,k);g.lineWidth+=4;g.setLineDash([]);g.strokeStyle="rgba(243,210,122,.55)";g.stroke()}
-    caminho(g,P,T,it.tipo==="area",it.suave);estiloLinha(g,it,k);g.strokeStyle="rgba(20,16,12,.55)";g.lineWidth+=2;g.stroke();estiloLinha(g,it,k);g.strokeStyle=cor;g.stroke();g.setLineDash([]);
-    if(it.seta&&it.tipo!=="area"){const a=T(P[P.length-2][0],P[P.length-2][1]),b=T(P[P.length-1][0],P[P.length-1][1]),an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=Math.max(14*k,(it.larg||3)*k*4.2);g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-Math.cos(an-.45)*s,b[1]-Math.sin(an-.45)*s);g.lineTo(b[0]-Math.cos(an+.45)*s,b[1]-Math.sin(an+.45)*s);g.closePath();g.fillStyle=cor;g.fill()}
+    if(sel){caminho(g,P,T,it.tipo==="area",it.suave);estiloLinha(g,it,kl);g.lineWidth+=4;g.setLineDash([]);g.strokeStyle="rgba(243,210,122,.55)";g.stroke()}
+    caminho(g,P,T,it.tipo==="area",it.suave);estiloLinha(g,it,kl);g.strokeStyle="rgba(20,16,12,.55)";g.lineWidth+=2;g.stroke();estiloLinha(g,it,kl);g.strokeStyle=cor;g.stroke();g.setLineDash([]);
+    if(it.seta&&it.tipo!=="area"){const a=T(P[P.length-2][0],P[P.length-2][1]),b=T(P[P.length-1][0],P[P.length-1][1]),an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=Math.max(14*kl,(it.larg||3)*kl*4.2);g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-Math.cos(an-.45)*s,b[1]-Math.sin(an-.45)*s);g.lineTo(b[0]-Math.cos(an+.45)*s,b[1]-Math.sin(an+.45)*s);g.closePath();g.fillStyle=cor;g.fill()}
     if(it.titulo&&it.mostraNome!==false){const c=it.tipo==="area"?centro(it):P[Math.floor(P.length/2)],s=T(c[0],c[1]);rotulo(g,it.titulo,s[0],s[1]+4,k,"#fff7e6")}}
   for(const it of L){if(it.tipo!=="ponto"&&it.tipo!=="texto")continue;const q=(it.pts||[])[0];if(!q)continue;const s=T(q[0],q[1]),sel=opt.sel===it.id,cor=it.cor||"#e0776b";
     if(it.tipo==="texto"){const fs=Math.max(10,(it.tam||16)*Math.max(.6,k));g.font=(it.negrito===false?"500 ":"700 ")+fs+"px 'Alegreya',Georgia,serif";g.textAlign="center";g.textBaseline="middle";g.lineWidth=Math.max(3,fs*.25);g.strokeStyle="rgba(20,16,12,.85)";g.strokeText(it.titulo||"Texto",s[0],s[1]);g.fillStyle=cor;g.fillText(it.titulo||"Texto",s[0],s[1]);
@@ -216,5 +216,5 @@ function sorteiaPOI(lugares,n,semente){let a=(semente>>>0)||1;const r=()=>{a|=0;
     const txt=pk(POI.ganchos[tp]).replace(/\{(\w+)\}/g,(m,w)=>pk(POI[w]||[m])),nome=lg.nome&&r()<.4?lg.nome:pk(POI.nomeA)+" "+pk(POI.nomeB);
     out.push({tipo:"ponto",pts:[[lg.x,lg.y]],cor:{segredo:"#a88bd6",tesouro:"#d4a64a",perigo:"#e0776b",encontro:"#6f9fd8",misterio:"#5fb3a1",missao:"#e39a4f"}[tp],icone:ICONE_DE[tp],titulo:nome,texto:txt.charAt(0).toUpperCase()+txt.slice(1),sorteado:1})}
   return out}
-window.AtlasAnot={carregaFA,faBusca,faSvg,PT_FA,sorteiaPOI,ICONES:NS_ICON,NOME_ICON,CORES,TIPO_ICON,celula,letras,desenha,acerta,ferramenta,painel,iconeSvg,centro};
+window.AtlasAnot={faTodos:()=>FAD,carregaFA,faBusca,faSvg,PT_FA,sorteiaPOI,ICONES:NS_ICON,NOME_ICON,CORES,TIPO_ICON,celula,letras,desenha,acerta,ferramenta,painel,iconeSvg,centro};
 })();

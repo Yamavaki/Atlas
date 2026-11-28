@@ -1473,3 +1473,10 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
 .dp-nota{display:flex;flex-direction:column;gap:6px}.dp-dica,.dp-cred{color:var(--muted);font-size:12px}
 .dp-bts{display:flex;gap:8px;align-items:center;margin-top:4px}
 .dlg input[type=text],.dlg input[type=search],.dlg textarea{width:100%}
+/* 1.61.2: ícones da janela de ponto bem visíveis; pinos antigos clicáveis em qualquer ferramenta */
+.dp-ic{color:#f3e9d2!important;background:rgba(255,255,255,.07)!important;opacity:1!important}
+.dp-ic:hover{background:rgba(216,180,90,.2)!important}
+.dp-ic svg{opacity:1}
+.dp-grade{max-height:260px}
+.dp-chips{display:flex;flex-wrap:wrap;gap:4px}.dp-chips .sm{min-height:30px;padding:4px 10px}
+.stage.draw #mpins .pin{pointer-events:auto}
