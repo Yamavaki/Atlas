@@ -100,7 +100,7 @@ function ferramenta(cfg){const st={modo:"sel",cor:CORES[0],larg:3,estilo:"solido
   const R=v=>Math.round(v*(cfg.unidade||100))/(cfg.unidade||100);
   const salvaPref=()=>{if(cfg.preferencias){for(const k of ["modo","cor","larg","estilo","icone","preench","mostraGrade"])cfg.preferencias[k]=st[k]}};
   const completa=it=>{const c=it.tipo==="ponto"||it.tipo==="texto"?it.pts[0]:centro(it),G=cfg.grade&&cfg.grade();const cel=celula(c[0],c[1],G);if(cel)it.celula=cel;else delete it.celula;const lg=cfg.lugar&&cfg.lugar(c[0],c[1]);if(lg)it.perto=lg;else delete it.perto;return it};
-  const salvaItem=(it,nome)=>{const L=cfg.itens().slice(),i=L.findIndex(x=>x.id===it.id);completa(it);if(i>=0)L[i]=it;else L.push(it);cfg.muda(L,nome);st.sel=it.id;cfg.painel();cfg.desenha()};
+  const salvaItem=(it,nome,sem)=>{const L=cfg.itens().slice(),i=L.findIndex(x=>x.id===it.id);completa(it);if(i>=0)L[i]=it;else L.push(it);cfg.muda(L,nome,sem);st.sel=it.id;cfg.painel();cfg.desenha()};
   const atual=()=>cfg.itens().find(x=>x.id===st.sel)||null;
   const C={st,atual,
     down(sx,sy,ev){const w=cfg.inv(sx,sy);if(!w)return false;const tol=cfg.tol?cfg.tol():8;
@@ -138,7 +138,7 @@ function ferramenta(cfg){const st={modo:"sel",cor:CORES[0],larg:3,estilo:"solido
     largaNota(sx,sy,titulo,tipo,cor){const w=cfg.inv(sx,sy);if(!w)return null;const it={id:novoId(),tipo:"ponto",pts:[[R(w[0]),R(w[1])]],cor:cor||st.cor,icone:TIPO_ICON[tipo]||"nota",titulo,nota:"[["+titulo+"]]"};salvaItem(it,"Nota no mapa");return it},
     adiciona(lista,nome){const L=cfg.itens().slice();for(const it of lista){it.id=novoId();it.pts=it.pts.map(q=>[R(q[0]),R(q[1])]);completa(it);L.push(it)}cfg.muda(L,nome);cfg.painel();cfg.desenha()},
     tiraSorteados(){cfg.muda(cfg.itens().filter(x=>!x.sorteado),"Tirar pontos sorteados");st.sel=null;cfg.painel();cfg.desenha()},
-    muda(fn,nome){const it=atual();if(!it)return;const n=JSON.parse(JSON.stringify(it));fn(n);salvaItem(n,nome||"Editar anotação")},
+    muda(fn,nome,sem){const it=atual();if(!it)return;const n=JSON.parse(JSON.stringify(it));fn(n);salvaItem(n,nome||"Editar anotação",sem)},
     modo(m){if(st.rasc)C.fim();st.modo=m;if(m!=="sel")st.sel=null;salvaPref();cfg.painel();cfg.desenha()},salvaPref};
   return C}
 
