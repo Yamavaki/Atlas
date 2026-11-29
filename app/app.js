@@ -259,7 +259,7 @@ function findPlace(t){const n=norm(t);if(!n)return null;const ms=[...S.maps.valu
 // ---------- notas ----------
 const NOVAS=new Map();// 1.64: nota criada há pouco (o cursor vai para o título ao abrir)
 function newNote(type,title,extra){const id=uid("n");let t=title||"Sem título",k=2;while(findNote(t))t=(title||"Sem título")+" "+(k++);
-  const o={id,title:t,folder:FOLD[type]||"",content:(extra&&extra.content)!=null?extra.content:TPL[type]||"",updated:now()};S.notes.set(id,o);Store.save("notes",o);NOVAS.set(id,Date.now());return o}
+  const o={id,title:t,folder:FOLD[type]||"",content:(extra&&extra.content)!=null?extra.content:((/^---\n[\s\S]*?\n---\n?/.exec(TPL[type]||"")||[""])[0]),updated:now()};S.notes.set(id,o);Store.save("notes",o);NOVAS.set(id,Date.now());return o}
 // 1.61: com um mapa aberto, a nota abre numa folha por cima do mapa (fechar volta ao mapa do jeito que estava)
 // 1.66: editor ao vivo (como o Obsidian) também na folha por cima do mapa e no painel do lugar
 function editorSimples(o){if(!(window.AtlasEditor&&AtlasEditor.pronto()))return null;let t_=0;const save=txt=>{trocaCorpo(o,txt);o.updated=now();Store.save("notes",o)};
@@ -274,7 +274,9 @@ function notaFolha(id,ed0){const o=S.notes.get(id);if(!o)return false;let f=$("#
     else{const v=mdView(o.content,o);encaixaLugar(o,v);corpo.append(v,...secoesAuto(o));if(!fm(o.content).body.trim())corpo.append(h("p",{class:"empty"},"Sem texto ainda. Toque em Editar."))}};
   const bEd=h("button",{type:"button",class:"sm",onclick:()=>{edita=!edita;bEd.textContent=edita?"Pronto":"Editar";mostra();if(!edita)drawSide()}},edita?"Pronto":"Editar");
   f.append(h("div",{class:"nf-cab"},h("div",{class:"nf-t"},o.title),bEd,h("button",{type:"button",class:"ghost sm",title:"Abrir como página inteira (o botão Voltar traz de volta ao mapa)",onclick:()=>{f.hidden=true;openNote(id,"pagina")}},"Página"),h("button",{type:"button",class:"ghost sm nf-x","aria-label":"Fechar e voltar ao mapa",onclick:()=>{f.hidden=true}},icone("fechar",16))),corpo);mostra();return true}
-function openNote(id,mode){if(mode!=="pagina"&&S.sec==="maps"&&document.querySelector(".mapv2")&&notaFolha(id,mode==="edit"))return;if(mode==="pagina")mode=undefined;{const f=$("#nfolha");if(f)f.hidden=true}S.sec="notes";S.view=null;S.note=id;const o=S.notes.get(id);S.mode=mode||(S.players?"read":"edit");closePlace();drawAll();$("#side").classList.remove("open");
+// 1.68: com um mapa aberto, a nota abre numa aba ao lado (volta ao mapa pela aba dele); se já houver aba com a nota, vai para ela
+function abreNotaEmAba(id){abaGarante();ABAS.L[ABAS.i].f=abaFoto();const j=ABAS.L.findIndex((a,k)=>k!==ABAS.i&&a.f.sec==="notes"&&a.f.note===id&&!a.f.view);if(j>=0){abaVai(j);abaDesenha();return}abaNova(()=>openNote(id,"pagina"))}
+function openNote(id,mode){if(mode!=="pagina"&&S.sec==="maps"&&S.map&&!S.players){abreNotaEmAba(id);return}if(mode==="pagina")mode=undefined;{const f=$("#nfolha");if(f)f.hidden=true}S.sec="notes";S.view=null;S.note=id;const o=S.notes.get(id);S.mode=mode||(S.players?"read":"edit");closePlace();drawAll();$("#side").classList.remove("open");
   // 1.35.1: se o arquivo mudou por fora desde a ultima leitura, mostra a versao do disco
   if(o&&Store.pasta&&window.AtlasPasta&&AtlasPasta.releNota&&o.kind!=="canvas")AtlasPasta.releNota(id).then(r=>{if(r&&aplicaDisco(o,r)&&S.note===id&&S.sec==="notes")drawMain()}).catch(()=>{})}
 // poe na nota o texto lido do disco (o disco ganha da memoria); cancela a gravacao pendente
@@ -505,7 +507,7 @@ function editorEtiquetas(o,k,label,kind){const link=kind==="link"||kind==="links
 function drawNote(){const o=S.notes.get(S.note),main=$("#main");main.replaceChildren();main.classList.remove("dividido");if(!o)return S.sec==="notes"?drawNotasInicio():drawWelcome();if(o.kind==="canvas")return drawQuadro(o,main);
   if(S.players&&S.mode==="edit")S.mode="read";const ehNova=Date.now()-(NOVAS.get(o.id)||0)<6000&&NOVAS.delete(o.id),tGen=/^(Sem título|Missão em |Personagem de )/.test(o.title)||Object.values(TYPES).includes(o.title.replace(/ \d+$/,""));if(ehNova&&!tGen&&S.mode==="edit")S.focoCorpo=o.id;
   const {props}=fm(o.content),type=props.tipo&&TYPES[props.tipo]?props.tipo:"livre";
-  const title=h("input",{class:"title",type:"text",value:o.title,"aria-label":"Título da nota",onchange:e=>{const v=e.target.value.trim()||"Sem título",ex=findNote(v);if(ex&&ex.id!==o.id){toast("Já existe uma nota com esse título.");e.target.value=o.title;return}const old=o.title;o.title=v;Store.save("notes",o);renameLinks(old,v);drawSide()}});
+  const title=h("input",{class:"title",type:"text",value:o.title,"aria-label":"Título da nota",onchange:e=>{const v=e.target.value.trim()||"Sem título",ex=findNote(v);if(ex&&ex.id!==o.id){toast("Já existe uma nota com esse título.");e.target.value=o.title;return}const old=o.title;o.title=v;Store.save("notes",o);renameLinks(old,v);drawSide();abaDesenha()}});
   title.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();title.blur();setTimeout(()=>{const w=$("#main .note");if(w&&w._ed)w._ed.focar()},0)}});
   if(ehNova&&tGen)setTimeout(()=>{if(title.isConnected){title.focus();title.select()}},40);
   const typeSel=h("select",{class:"tsel","aria-label":"Tipo da nota",onchange:e=>{setProps(o,{tipo:e.target.value==="livre"?"":e.target.value});if(!o.folder||Object.values(FOLD).includes(o.folder)){o.folder=FOLD[e.target.value]||"";Store.save("notes",o)}drawNote();drawSide()}},Object.entries(TYPES).map(([k,v])=>h("option",{value:k,selected:k===type},v)));typeSel.style.borderColor=TCOL[type];
@@ -2401,7 +2403,7 @@ function abaVai(j){abaGarante();if(j===ABAS.i||!ABAS.L[j])return;ABAS.L[ABAS.i].
 function abaNova(fn){abaGarante();ABAS.L[ABAS.i].f=abaFoto();ABAS.L.splice(ABAS.i+1,0,{id:ABAS.seq++,f:abaFoto()});ABAS.i++;if(fn)fn();else{S.sec="home";closePlace();drawAll()}abaDesenha()}
 function abaFecha(j){abaGarante();if(ABAS.L.length<2||!ABAS.L[j])return;const era=j===ABAS.i;ABAS.L.splice(j,1);if(j<ABAS.i)ABAS.i--;else if(era){ABAS.i=Math.min(j,ABAS.L.length-1);abaAplica(ABAS.L[ABAS.i].f)}abaDesenha()}
 function abaLimpa(){ABAS.L.length=0;ABAS.i=0;abaDesenha()}
-function abaDesenha(){const bar=$("#abas");if(!bar)return;abaGarante();const L=ABAS.L,mostra=L.length>1;bar.hidden=!mostra;document.body.classList.toggle("com-abas",mostra);if(!mostra){bar.replaceChildren();return}
+function abaDesenha(){const bar=$("#abas");if(!bar)return;abaGarante();const L=ABAS.L,mostra=L.length>1||!window.AtlasCompacto();bar.hidden=!mostra;document.body.classList.toggle("com-abas",mostra);if(!mostra){bar.replaceChildren();return}
   bar.replaceChildren(...L.map((a,j)=>{const f=j===ABAS.i?abaFoto():a.f,[ic,t,cor]=abaTitulo(f),on=j===ABAS.i;
     return h("div",{class:"aba"+(on?" on":""),role:"tab","aria-selected":String(on),title:t,onauxclick:e=>{if(e.button===1){e.preventDefault();abaFecha(j)}},onmousedown:e=>{if(e.button===1)e.preventDefault()}},
       h("button",{type:"button",class:"aba-b",onclick:()=>abaVai(j)},h("i",{class:"tic",style:cor?"color:"+cor:null},icone(ic,15)),h("span",{},t)),

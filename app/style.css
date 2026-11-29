@@ -1634,3 +1634,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold,#d8b45a)}
 @media (max-width:860px){.qteia .qresumo>*:not(.qrtop){display:none}.qteia .qresumo{padding:10px 12px}.qteia .qteia-nota{display:none}}
 /* 1.67.1: painel lateral com uma rolagem só (o das anotações rolava dentro do painel que já rola) */
 .mapv2 .mlado .ctx:has(.anp){max-height:none!important;overflow:visible!important;width:auto!important;max-width:100%!important}
+/* 1.68: nota nova limpa como no Obsidian — sem barra de formatação no PC (atalhos Ctrl+B, Ctrl+I…), "Adicionar propriedade" discreto */
+@media (hover:hover) and (pointer:fine){.note .tbar{display:none!important}}
+.ficha.obs:not(:has(.fld)){border-bottom:0;padding:0 0 4px}
+.ficha.obs .fextra .fmais{opacity:.35;transition:opacity .15s}
+.note:hover .ficha.obs .fextra .fmais,.ficha.obs .fextra .fmais:focus-visible{opacity:1}
+@media (hover:none){.ficha.obs .fextra .fmais{opacity:.7}}
+/* 1.68: com o mapa aberto, as abas continuam no alto (vai para a nota, volta para o mapa) */
+body.com-abas #app.mapa-cheio{grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"abas" "main"!important}
+body.com-abas #app.mapa-cheio>.abas{display:flex!important}
+body.com-abas #app.mapa-cheio>.abas[hidden]{display:none!important}
