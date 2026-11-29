@@ -1553,3 +1553,32 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
 .ni-mapa{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:left;cursor:pointer;min-height:110px}
 .ni-mapa:hover{border-color:var(--line-2)}.ni-mapa small{color:var(--muted)}.ni-mapa .tic{color:var(--gold,#d8b45a)}
 .ftira,.ficha.obs .ftira{min-width:28px;min-height:28px;display:inline-grid;place-items:center}
+/* 1.65: mapa em tela cheia — sem barra do app, trilho e lista; cabeçalho e barra flutuam por cima do mapa */
+#app.mapa-cheio{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"main"!important}
+#app.mapa-cheio>.top,#app.mapa-cheio>.rail,#app.mapa-cheio>.side,#app.mapa-cheio>.abas{display:none!important}
+#app.mapa-cheio>#main{grid-area:main}
+#app.mapa-cheio .mapv2{position:relative;grid-template-rows:minmax(0,1fr)!important}
+#app.mapa-cheio .mapv2>.mbody{grid-row:1/-1}
+#app.mapa-cheio .mapv2>.mhead{position:absolute;top:8px;left:8px;right:8px;z-index:20;height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(23,20,15,.9);backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#app.mapa-cheio .mapv2>.mhead input.title{font-size:19px!important;min-height:36px;background:transparent;border-color:transparent}
+#app.mapa-cheio .mapv2>.mhead .hact{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+#app.mapa-cheio .mapv2>.mhead button{min-height:36px}
+#app.mapa-cheio .mapv2>.mbarra{position:absolute;top:64px;bottom:auto!important;right:auto!important;height:auto!important;left:50%;transform:translateX(-50%);z-index:19;max-width:calc(100% - 16px);overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(23,20,15,.9);backdrop-filter:blur(6px);padding:4px 8px;scrollbar-width:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#app.mapa-cheio .mapv2>.mbarra::-webkit-scrollbar{display:none}
+#app.mapa-cheio .mapv2 .pal{top:116px}
+@media (min-width:861px){#app.mapa-cheio .mapv2 .mlado{top:116px}#app.mapa-cheio .pal{max-height:calc(100% - 130px)}}
+#app.mapa-cheio .nfolha{top:66px}
+@media (min-width:861px){#app.mapa-cheio.insp-sobre>.insp{top:66px;bottom:8px;right:8px;border-radius:14px}}
+@media (max-width:860px){
+  #app.mapa-cheio .mapv2>.mhead{top:6px;left:6px;right:6px;height:46px}
+  #app.mapa-cheio .mapv2>.mbarra{top:58px;left:6px;right:6px!important;transform:none;max-width:none}
+  #app.mapa-cheio .mapv2 .pal{top:auto;bottom:8px}
+  #app.mapa-cheio .nfolha{top:58px;bottom:0}
+  #app.mapa-cheio>.insp{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:72vh;overflow:auto;z-index:46;border-radius:16px 16px 0 0;border-top:1px solid var(--line-2);background:var(--panel);box-shadow:0 -14px 36px rgba(0,0,0,.5)}
+  #app.mapa-cheio .mapv2 .mlado .params{bottom:0}
+  #app.mapa-cheio .mapv2 .mlado-ctx .ctx{top:108px}
+}
+.mvolta,.mmais{flex:0 0 auto;min-width:38px;display:grid;place-items:center}
+.mapv2.sem-missoes .qm{display:none}
+.mapv2.sem-fronteiras .realm{display:none}
+#app.mapa-cheio .mapv2>.mhead button[hidden]{display:none!important}
