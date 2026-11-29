@@ -1614,3 +1614,21 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold,#d8b45a)}
   #app.mapa-cheio .mapv2>.mhead .mmodo svg{width:18px;height:18px}
   #app.mapa-cheio .mapv2>.mhead input.title{font-size:18px!important}}
 .mapv2.modo-mesa .pal .pgrp:not(:has(button[data-t=move],button[data-t=sel],button[data-t=pin],button[data-t=anot])){display:none!important}
+/* 1.67: mapa de batalha em tela cheia */
+#app.mapa-cheio .bt-top{padding:6px 8px;gap:6px;border-bottom:1px solid var(--line)}
+#app.mapa-cheio .bt-area{height:calc(100vh - 54px)!important;height:calc(100dvh - 54px)!important;min-height:200px}
+#app.mapa-cheio>#main{overflow:hidden}
+/* 1.67: paleta com nomes (botão Aa) e listas automáticas do lugar enquanto escreve */
+.mapv2 .pal .pal-nomes{font:600 13px/1 var(--sans,system-ui);color:var(--muted-2)}
+.mapv2 .pal .pal-nomes[aria-pressed=true]{color:var(--gold,#d8b45a)}
+.mapv2 .pal.nomes{overflow-y:auto!important;max-height:calc(100% - 20px)}
+.mapv2 .pal.nomes .pgrp{display:flex!important;flex-direction:column;gap:2px}
+.mapv2 .pal.nomes button[data-t]{width:auto!important;min-width:150px;justify-content:flex-start!important;gap:8px;padding:0 10px!important;display:flex!important;align-items:center}
+.mapv2 .pal.nomes button[data-t]::after{content:attr(aria-label);font-size:13px;white-space:nowrap}
+.mapv2.modo-mesa .pal.nomes button[data-t]{min-width:120px}
+@media (max-width:860px){.mapv2 .pal .pal-nomes{display:none}.mapv2 .pal.nomes button[data-t]::after{content:none}.mapv2 .pal.nomes button[data-t]{min-width:0;width:auto!important}}
+.auto-bloco{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--line-2,#4a3e2c);border-radius:12px;background:rgba(255,255,255,.015)}
+.auto-bloco .auto-tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.auto-bloco h3{font-size:15px;margin:10px 0 4px}
+/* 1.67: Teia no celular — o resumo da campanha fica só com o título, para o quadro aparecer inteiro */
+@media (max-width:860px){.qteia .qresumo>*:not(.qrtop){display:none}.qteia .qresumo{padding:10px 12px}.qteia .qteia-nota{display:none}}
