@@ -1608,3 +1608,9 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
 .dobra{min-width:32px!important;min-height:32px!important;display:inline-grid;place-items:center}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold,#d8b45a)}
 .qd-abre{min-width:28px;min-height:28px}
+/* 1.66.1: celular — barra do mapa rola desde o começo (não corta à esquerda), botão do modo só com ícone, paleta sem buracos */
+#app.mapa-cheio .mapv2>.mbarra{justify-content:flex-start!important}
+@media (max-width:860px){#app.mapa-cheio .mapv2>.mhead .mmodo{font-size:0!important;gap:0!important;padding:0 8px!important;min-width:40px}
+  #app.mapa-cheio .mapv2>.mhead .mmodo svg{width:18px;height:18px}
+  #app.mapa-cheio .mapv2>.mhead input.title{font-size:18px!important}}
+.mapv2.modo-mesa .pal .pgrp:not(:has(button[data-t=move],button[data-t=sel],button[data-t=pin],button[data-t=anot])){display:none!important}
