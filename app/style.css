@@ -1582,3 +1582,29 @@ mark.achado.atual{background:var(--gold);color:var(--on-gold)}
 .mapv2.sem-missoes .qm{display:none}
 .mapv2.sem-fronteiras .realm{display:none}
 #app.mapa-cheio .mapv2>.mhead button[hidden]{display:none!important}
+/* 1.66: modo Mesa e Editar, nome da ferramenta, Rabiscos só no Mostrar, painel do lugar com a nota primeiro */
+.mapv2.modo-mesa .pal button[data-t]:not([data-t=move]):not([data-t=sel]):not([data-t=pin]):not([data-t=anot]){display:none!important}
+.mapv2.modo-mesa .pal .psep{display:none!important}
+.mapv2.modo-mesa .m-edita,.mapv2.modo-mesa .mbarra .lyb,.mapv2.modo-mesa .mbarra .grbR{display:none!important}
+.mmodo{flex:0 0 auto;white-space:nowrap}.mmodo.on{border-color:var(--gold,#d8b45a);color:var(--gold,#d8b45a)}
+.mapv2 .mbarra .b-esb{display:none!important}
+.mapv2 .hintc[data-nome]:not([data-nome=""])::before{content:attr(data-nome);font-weight:700;color:var(--gold,#d8b45a);margin-right:8px}
+@media (max-width:860px){#app.mapa-cheio .mapv2 .hintc{display:block!important;position:absolute;left:8px;right:auto;bottom:72px;font-size:0;padding:4px 12px;border-radius:99px;max-width:70vw;background:rgba(23,20,15,.88);border:1px solid var(--line)}
+  #app.mapa-cheio .mapv2 .hintc::before{font-size:13px;margin:0}
+  #app.mapa-cheio .mapv2 .hintc[data-nome=""]{display:none!important}
+  .mmodo{font-size:0;gap:0;min-width:38px}.mmodo svg{margin:0}}
+.pl-apar{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.pl-apar>summary{cursor:pointer;color:var(--muted-2);font-size:14px;padding:6px 0;list-style:none}
+.pl-apar>summary::before{content:"▸ ";color:var(--muted)}.pl-apar[open]>summary::before{content:"▾ "}
+.pl-ed{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:8px;min-height:180px}
+/* 1.66: lista lateral simples (visões em ícones, filtros recolhidos), lixeira, alvos de toque maiores */
+.side .vtabs{display:flex;flex-wrap:nowrap;gap:2px}
+.side .vtabs button{flex:1;min-height:36px;padding:4px;display:grid;place-items:center}
+.sbusca{display:flex;gap:6px;align-items:center}.sbusca input{flex:1;min-width:0}
+.sfbt{min-width:40px;min-height:40px}.sfbt.on{color:var(--gold,#d8b45a)}
+.sfiltros{display:flex;flex-direction:column;gap:8px;padding:8px 0}.sfiltros[hidden]{display:none}
+.slixo{margin:10px 0 4px;color:var(--muted);justify-content:flex-start;gap:6px;display:flex;align-items:center}
+.ni-it.lx{cursor:default}.ni-it.lx .ni-s{display:flex;justify-content:flex-end}
+.dobra{min-width:32px!important;min-height:32px!important;display:inline-grid;place-items:center}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold,#d8b45a)}
+.qd-abre{min-width:28px;min-height:28px}
