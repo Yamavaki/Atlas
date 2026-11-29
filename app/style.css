@@ -1632,3 +1632,5 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold,#d8b45a)}
 .auto-bloco h3{font-size:15px;margin:10px 0 4px}
 /* 1.67: Teia no celular — o resumo da campanha fica só com o título, para o quadro aparecer inteiro */
 @media (max-width:860px){.qteia .qresumo>*:not(.qrtop){display:none}.qteia .qresumo{padding:10px 12px}.qteia .qteia-nota{display:none}}
+/* 1.67.1: painel lateral com uma rolagem só (o das anotações rolava dentro do painel que já rola) */
+.mapv2 .mlado .ctx:has(.anp){max-height:none!important;overflow:visible!important;width:auto!important;max-width:100%!important}
